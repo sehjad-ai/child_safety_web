@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Child Safety Monitor (Local Web)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .disclaimer {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      padding: 6px 10px;
+    }
+    .alert-banner {
+      display: none;
+      background: #dc2626;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+      padding: 10px;
+    }
+    .alert-banner.active { display: block; }
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      background: #111827;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+    }
+    video, canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .panel {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .status-badge {
+      text-align: center;
+      padding: 8px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      background: #4b5563;
+      color: #fff;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+      font-size: 13px;
+      background: #1e293b;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      flex: 1;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 8px;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-primary { background: #2563eb; }
+    .btn-secondary { background: #475569; }
+    .btn-danger { background: #dc2626; }
+    .control-group {
+      background: #1e293b;
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    input[type="range"] { width: 100%; }
+    .debug-box {
+      display: none;
+      background: #020617;
+      color: #6ee7b7;
+      font-family: monospace;
+      font-size: 11px;
+      padding: 8px;
+      border-radius: 6px;
+      white-space: pre-wrap;
+    }
+    .debug-box.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="disclaimer">Prototype only — not a medical or emergency safety device.</div>
+  <div id="alertBanner" class="alert-banner">⚠️ FALL DETECTED</div>
+
+  <div class="video-wrap">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="overlay"></canvas>
+  </div>
+
+  <div class="panel">
+    <div id="statusBadge" class="status-badge">INITIALIZING...</div>
+
+    <div class="metrics">
+      <div>Fall: <strong id="mFall">0</strong></div>
+      <div>Hit: <strong id="mHit">0</strong></div>
+      <div>People: <strong id="mPeople">0</strong></div>
+      <div>FPS: <strong id="mFps">0</strong></div>
+    </div>
+
+    <div class="btn-row">
+      <button id="btnCam" class="btn-primary">Start Camera</button>
+      <button id="btnFlip" class="btn-secondary">Flip Cam</button>
+      <button id="btnStopAlarm" class="btn-danger">Stop Alarm</button>
+    </div>
+
+    <div class="control-group">
+      <div>
+        <div class="row-between">
+          <span>Sensitivity</span>
+          <strong id="lblSens">1.00x</strong>
+        </div>
+        <input id="rngSens" type="range" min="0.5" max="1.8" step="0.05" value="1.0" />
+      </div>
+
+      <div>
+        <div class="row-between">
+          <span>Cooldown</span>
+          <strong id="lblCool">8s</strong>
+        </div>
+        <input id="rngCool" type="range" min="2" max="30" step="1" value="8" />
+      </div>
+
+      <label class="row-between">
+        <span>Hit / Strike Detection (Multi-Person)</span>
+        <input id="chkHit" type="checkbox" checked />
+      </label>
+
+      <label class="row-between">
+        <span>Debug Mode</span>
+        <input id="chkDebug" type="checkbox" />
+      </label>
+    </div>
+
+    <div id="debugBox" class="debug-box"></div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
