@@ -1,0 +1,49 @@
+name: Deploy Web App to GitHub Pages
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'web_app/**'
+      - '.github/workflows/deploy-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure pose model exists
+        working-directory: web_app
+        run: |
+          mkdir -p assets/models
+          if [ ! -f assets/models/pose_landmarker_lite.task ]; then
+            curl -L -o assets/models/pose_landmarker_lite.task \
+              https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web_app
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
