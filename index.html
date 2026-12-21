@@ -59,13 +59,13 @@
       position: absolute;
       z-index: 3;
       left: 50%;
-      bottom: env(safe-area-inset-bottom, 0px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 68px);
       transform: translateX(-50%);
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: calc(100dvh - 60px);
+      max-height: calc(100dvh - 128px);
       overflow-y: auto;
       background: rgb(15 23 42 / 92%);
       border-radius: 12px 12px 0 0;
@@ -73,14 +73,20 @@
     .panel[hidden] {
       display: none;
     }
-    .controls-toggle {
+    .bottom-dock {
       position: absolute;
       z-index: 4;
-      top: calc(env(safe-area-inset-top, 0px) + 12px);
-      right: 12px;
-      width: auto;
-      min-width: 112px;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+      transform: translateX(-50%);
+      width: min(640px, calc(100% - 24px));
+      display: flex;
+      gap: 8px;
+    }
+    .bottom-dock button {
       min-height: 44px;
+    }
+    .controls-toggle {
       background: #1e293b;
       border: 1px solid rgb(255 255 255 / 24%);
     }
@@ -157,7 +163,10 @@
     <canvas id="overlay"></canvas>
   </div>
 
-  <button id="btnControls" class="controls-toggle" type="button" aria-controls="controlPanel" aria-expanded="false">Show Controls</button>
+  <div class="bottom-dock">
+    <button id="btnCam" class="btn-primary" type="button">Start Camera</button>
+    <button id="btnControls" class="controls-toggle" type="button" aria-controls="controlPanel" aria-expanded="false">Show Controls</button>
+  </div>
 
   <div id="controlPanel" class="panel" hidden>
     <div id="statusBadge" class="status-badge">INITIALIZING...</div>
@@ -170,7 +179,6 @@
     </div>
 
     <div class="btn-row">
-      <button id="btnCam" class="btn-primary">Start Camera</button>
       <button id="btnFlip" class="btn-secondary">Flip Cam</button>
       <button id="btnStopAlarm" class="btn-danger">Stop Alarm</button>
     </div>

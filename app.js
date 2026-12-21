@@ -1,7 +1,3 @@
-import {
-  FilesetResolver,
-  PoseLandmarker,
-} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs';
 import { FallDetector, HitDetector } from './detectors.js';
 
 const LANDMARK_INDEX_MAP = {
@@ -73,6 +69,7 @@ const fallDetector = new FallDetector();
 const hitDetector = new HitDetector();
 
 let poseLandmarker = null;
+let poseModelPromise = null;
 let stream = null;
 let facingMode = 'environment';
 let running = false;
@@ -126,6 +123,9 @@ function stopAlarm() {
 
 async function initModel() {
   statusBadge.textContent = 'LOADING AI MODEL...';
+  const { FilesetResolver, PoseLandmarker } = await import(
+    'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs'
+  );
   const vision = await FilesetResolver.forVisionTasks(
     'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm'
   );
@@ -145,11 +145,10 @@ async function initModel() {
 
 async function startCamera() {
   ensureAudioUnlocked();
-  if (!poseLandmarker) await initModel();
-
   if (stream) {
     stream.getTracks().forEach((t) => t.stop());
   }
+
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode, width: { ideal: 640 }, height: { ideal: 480 } },
@@ -160,11 +159,44 @@ async function startCamera() {
     running = true;
     btnCam.textContent = 'Stop Camera';
     video.style.transform = facingMode === 'user' ? 'scaleX(-1)' : 'none';
-    requestAnimationFrame(processFrame);
   } catch (err) {
     statusBadge.textContent = 'CAMERA ERROR';
+    setControlsVisible(true);
     alert('Camera access failed: ' + err.message);
+    return;
   }
+
+  try {
+    await loadPoseModel();
+  } catch (err) {
+    showModelLoadError(err);
+    return;
+  }
+
+  requestAnimationFrame(processFrame);
+}
+
+function loadPoseModel() {
+  if (!poseModelPromise) {
+    poseModelPromise = initModel().catch((err) => {
+      poseModelPromise = null;
+      throw err;
+    });
+  }
+  return poseModelPromise;
+}
+
+function showModelLoadError(err) {
+  statusBadge.textContent = 'MODEL LOAD ERROR';
+  debugBox.classList.add('active');
+  debugBox.textContent = String(err);
+  setControlsVisible(true);
+}
+
+function setControlsVisible(visible) {
+  controlPanel.hidden = !visible;
+  btnControls.setAttribute('aria-expanded', String(visible));
+  btnControls.textContent = visible ? 'Hide Controls' : 'Show Controls';
 }
 
 function stopCamera() {
@@ -299,9 +331,7 @@ btnCam.addEventListener('click', () => {
 
 btnControls.addEventListener('click', () => {
   const isExpanded = btnControls.getAttribute('aria-expanded') === 'true';
-  btnControls.setAttribute('aria-expanded', String(!isExpanded));
-  btnControls.textContent = isExpanded ? 'Show Controls' : 'Hide Controls';
-  controlPanel.hidden = isExpanded;
+  setControlsVisible(!isExpanded);
 });
 
 btnFlip.addEventListener('click', () => {
@@ -339,8 +369,4 @@ chkDebug.addEventListener('change', () => {
   debugBox.classList.toggle('active', chkDebug.checked);
 });
 
-initModel().catch((err) => {
-  statusBadge.textContent = 'MODEL LOAD ERROR';
-  debugBox.classList.add('active');
-  debugBox.textContent = String(err);
-});
+loadPoseModel().catch(showModelLoadError);
