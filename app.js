@@ -58,6 +58,8 @@ const mHit = document.getElementById('mHit');
 const mPeople = document.getElementById('mPeople');
 const mFps = document.getElementById('mFps');
 const btnCam = document.getElementById('btnCam');
+const btnControls = document.getElementById('btnControls');
+const controlPanel = document.getElementById('controlPanel');
 const btnFlip = document.getElementById('btnFlip');
 const btnStopAlarm = document.getElementById('btnStopAlarm');
 const rngSens = document.getElementById('rngSens');
@@ -293,6 +295,13 @@ function processFrame() {
 btnCam.addEventListener('click', () => {
   if (running) stopCamera();
   else startCamera();
+});
+
+btnControls.addEventListener('click', () => {
+  const isExpanded = btnControls.getAttribute('aria-expanded') === 'true';
+  btnControls.setAttribute('aria-expanded', String(!isExpanded));
+  btnControls.textContent = isExpanded ? 'Show Controls' : 'Hide Controls';
+  controlPanel.hidden = isExpanded;
 });
 
 btnFlip.addEventListener('click', () => {
