@@ -16,6 +16,22 @@ const LANDMARK_INDEX_MAP = {
   right_ankle: 28,
 };
 
+const LANDMARK_LABELS = {
+  nose: 'Nose',
+  left_shoulder: 'Left shoulder',
+  right_shoulder: 'Right shoulder',
+  left_elbow: 'Left elbow',
+  right_elbow: 'Right elbow',
+  left_wrist: 'Left wrist',
+  right_wrist: 'Right wrist',
+  left_hip: 'Left hip',
+  right_hip: 'Right hip',
+  left_knee: 'Left knee',
+  right_knee: 'Right knee',
+  left_ankle: 'Left ankle',
+  right_ankle: 'Right ankle',
+};
+
 const EDGES = [
   ['left_shoulder', 'right_shoulder'],
   ['left_shoulder', 'left_elbow'],
@@ -244,6 +260,51 @@ function drawSkeletons(observations, anyAlarm) {
       ctx.beginPath();
       ctx.arc(px, py, name.includes('wrist') ? 6 : 4, 0, Math.PI * 2);
       ctx.fill();
+
+      const label = LANDMARK_LABELS[name];
+      if (!label) continue;
+
+      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textBaseline = 'middle';
+      const textWidth = ctx.measureText(label).width;
+      const labelWidth = textWidth + 10;
+      const labelHeight = 20;
+      let labelX = px + 7;
+      let labelY = py - 12;
+
+      if (labelX + labelWidth > canvas.width) {
+        labelX = px - labelWidth - 7;
+      }
+      if (labelY - labelHeight / 2 < 0) {
+        labelY = py + 14;
+      }
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.fillRect(labelX, labelY - labelHeight / 2, labelWidth, labelHeight);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(label, labelX + 5, labelY);
+    }
+
+    const shoulder = obs.landmarks.left_shoulder?.visibility >= 0.4
+      ? obs.landmarks.left_shoulder
+      : obs.landmarks.right_shoulder;
+    if (shoulder?.visibility >= 0.4) {
+      const px = (mirror ? 1 - shoulder.x : shoulder.x) * canvas.width;
+      const py = shoulder.y * canvas.height;
+      const label = `Person ${idx + 1}`;
+      ctx.font = '800 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const textWidth = ctx.measureText(label).width;
+      const labelWidth = textWidth + 14;
+      let labelX = px - labelWidth / 2;
+      const labelY = Math.max(12, py - 22);
+      if (labelX < 0) labelX = 0;
+      if (labelX + labelWidth > canvas.width) labelX = canvas.width - labelWidth;
+
+      ctx.fillStyle = color;
+      ctx.fillRect(labelX, labelY - 10, labelWidth, 22);
+      ctx.fillStyle = '#ffffff';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, labelX + 7, labelY + 1);
     }
   });
 }
